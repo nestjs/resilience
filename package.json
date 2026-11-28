@@ -48,8 +48,8 @@
   "devDependencies": {
     "@apollo/server": "5.5.2",
     "@as-integrations/express5": "1.1.2",
-    "@commitlint/cli": "21.2.4",
-    "@commitlint/config-angular": "21.2.4",
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-angular": "21.3.0",
     "@nestjs/apollo": "14.2.2",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
