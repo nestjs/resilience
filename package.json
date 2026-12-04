@@ -1,6 +1,6 @@
 {
   "name": "@nestjs/resilience",
-  "version": "0.0.3",
+  "version": "1.0.0",
   "description": "Retries, timeouts, circuit breakers, bulkheads and fallbacks for NestJS, as decorators on routes and resolvers, and as policies for services.",
   "keywords": [
     "nestjs",
