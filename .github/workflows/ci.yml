@@ -15,6 +15,14 @@ jobs:
           cache: npm
       - run: npm install
       - run: npm run build
+      # Against `dist`, through the package's own `exports`, as an application sees it:
+      # the test expects an error on each member the package marks as internal.
+      - name: Typecheck the built declarations as a consumer
+        run: npx tsc -p tests/declarations
+      # With `skipLibCheck` off: a declaration that names something stripped as internal
+      # fails here, instead of in an application that checks its libraries.
+      - name: Typecheck the built declarations themselves
+        run: npx tsc -p tests/declarations/tsconfig.lib.json
       - run: npm run lint
 
   e2e:

@@ -19,6 +19,7 @@ export {
   BulkheadPolicy,
   OutboundRateLimitPolicy,
   FallbackPolicy,
+  type WindowStats,
 } from './policies/index.js';
 
 // Options and public types.
@@ -35,12 +36,16 @@ export type {
   BulkheadOptions,
   OutboundRateLimitOptions,
   FallbackOptions,
+  FallbackHandler,
+  FallbackDecoratorOptions,
+  EntrypointRetryOptions,
   Duration,
 } from './interfaces/index.js';
 
 // Errors: what policies throw, and what entrypoints turn into 504s and 503s.
 export {
   ResilienceError,
+  RejectionError,
   ResilienceTimeoutError,
   CircuitOpenError,
   BulkheadFullError,
