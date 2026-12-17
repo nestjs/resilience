@@ -2,7 +2,7 @@ import { BulkheadFullError, type BulkheadRejectionReason } from '../errors/bulkh
 import type { BulkheadOptions } from '../interfaces/bulkhead-options.interface.js';
 import { countOption, durationOption } from '../utils/options.util.js';
 import { setTimer } from '../utils/timers.util.js';
-import { call, ResiliencePolicy, type Execution, type Next } from './resilience.policy.js';
+import { abortedInQueue, call, ResiliencePolicy, type Execution, type Next } from './resilience.policy.js';
 
 interface Waiter {
   grant(): void;
@@ -83,6 +83,9 @@ export class BulkheadPolicy extends ResiliencePolicy {
       };
       const onAbort = () => {
         leave();
+        if (typeof signal.reason === 'object' && signal.reason !== null) {
+          abortedInQueue.add(signal.reason);
+        }
         reject(signal.reason);
       };
 

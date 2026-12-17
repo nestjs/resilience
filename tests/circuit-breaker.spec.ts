@@ -4,6 +4,7 @@ import { CircuitBreakerRegistry } from '../lib/services/circuit-breaker-registry
 import { OutboundRateLimitRegistry } from '../lib/services/outbound-rate-limit-registry.service.js';
 import {
   BulkheadFullError,
+  BulkheadPolicy,
   CircuitBreakerPolicy,
   CircuitOpenError,
   OutboundRateLimitError,
@@ -448,6 +449,24 @@ describe('CircuitBreakerPolicy: transitions and probes', () => {
     expect(await result).toBeInstanceOf(ResilienceTimeoutError);
     expect(dependency).toHaveBeenCalledTimes(1);
     expect(breaker.stats).toMatchObject({ total: 1, failures: 0 });
+  });
+
+  it('does not record a call whose timeout ran out while it waited in a bulkhead queue', async () => {
+    const breaker = new CircuitBreakerPolicy({ minimumCalls: 1 });
+    const bulkhead = new BulkheadPolicy({ maxConcurrent: 1, maxQueue: 1 });
+    const policy = ResiliencePolicy.wrap(breaker, new TimeoutPolicy(100), bulkhead);
+    const dependency = vi.fn(() => Promise.resolve('ok'));
+    // Another caller holds the only slot for longer than the queued call's budget.
+    const holder = bulkhead.execute(() => new Promise((resolve) => setTimeout(resolve, 300)));
+
+    const result = policy.execute(dependency).catch((e: unknown) => e);
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(await result).toBeInstanceOf(ResilienceTimeoutError);
+    expect(dependency).not.toHaveBeenCalled();
+    expect(breaker.stats).toMatchObject({ total: 0, failures: 0 });
+    await vi.advanceTimersByTimeAsync(200);
+    await holder;
   });
 
   it('counts successes and failures in stats, with the failure rate in percent', async () => {

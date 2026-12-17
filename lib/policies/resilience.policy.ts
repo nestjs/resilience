@@ -264,6 +264,14 @@ export function isClientError(error: unknown): boolean {
  */
 export const abortedBeforeCall = new WeakSet<Execution>();
 
+/**
+ * @internal Abort reasons a bulkhead rejected a queued call with. The circuit
+ * breaker ignores them, as it does `abortedBeforeCall`: the dependency never
+ * had the call. Keyed by the reason, not the execution, because the preset's
+ * timeout between the two hands the bulkhead an execution of its own.
+ */
+export const abortedInQueue = new WeakSet<object>();
+
 /** @internal Runs `next`, turning a synchronous throw into a rejection. */
 export function call<T>(next: Next<T>, execution: Execution): Promise<T> {
   try {

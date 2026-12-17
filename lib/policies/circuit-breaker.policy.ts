@@ -7,6 +7,7 @@ import type { CircuitBreakerOptions } from '../interfaces/circuit-breaker-option
 import { callPredicate, countOption, durationOption, numberOption } from '../utils/options.util.js';
 import {
   abortedBeforeCall,
+  abortedInQueue,
   call,
   isClientError,
   ResiliencePolicy,
@@ -213,6 +214,7 @@ export class CircuitBreakerPolicy extends ResiliencePolicy {
         const ignored =
           isIgnoredAbort(execution) ||
           error instanceof RejectionError ||
+          (typeof error === 'object' && error !== null && abortedInQueue.has(error)) ||
           !callPredicate('recordIf', this.options.recordIf, error);
         if (ignored) {
           outcome = 'ignored';
